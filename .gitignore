@@ -1,0 +1,11 @@
+# Course material (not ours to redistribute)
+*.pdf
+material apoio/
+
+# MATLAB / OS artifacts
+*.asv
+*.m~
+*.mex*
+slprj/
+jogl.ex.*
+.DS_Store
