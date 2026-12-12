@@ -18,6 +18,13 @@ MPLS network with 16 nodes and 29 links supporting two unicast services:
 | `calcLinkBand1to1.m`, `kShortestPath.m`, `kShortestPathPairs.m`, `plotGraph.m` | Functions provided by the course |
 | `InputDataProject2.mat` | Input data (Nodes, Links, L, T1, T2) |
 | `task1_output.txt`, `task1_solution.mat` | Results of Task 1 |
+| `computeCandidates.m`, `buildCandidates.m` | Candidate paths (k shortest paths / pairs) for k = 6, 12, 20, saved in `candidates_k*.mat` |
+| `task2.m` | Task 2 – runs the MSHC minimizing energy for 60 s with k = 6, 12, 20 |
+| `MSHC.m` | Multi Start Hill Climbing (generic: receives the objective function) |
+| `greedyRandomized.m`, `hillClimbing.m` | Greedy Randomized construction and best-neighbour Hill Climbing |
+| `objEnergy.m`, `lbEnergy.m`, `isBetter.m` | Energy objective (with penalty for infeasible solutions and lexicographic tie-break), energy lower bound used to prune neighbours, lexicographic comparison |
+| `buildNet.m` | Packs network data and pre-computes the links of each candidate path |
+| `task2_output.txt`, `task2_results.mat` | Results of Task 2 |
 
 ## Running
 
@@ -25,10 +32,12 @@ MPLS network with 16 nodes and 29 links supporting two unicast services:
 cd matlab
 task1          % ~3 min (enumerates all path pairs of Service 2)
 task1_plots    % figures from task1_solution.mat
+computeCandidates   % once: candidate paths for k = 6, 12, 20 (~1 min)
+task2          % 3 x 60 s
 ```
 
 ## Status
 - [x] Task 1
-- [ ] Task 2 – Multi Start Hill Climbing minimizing energy consumption
+- [x] Task 2 – Multi Start Hill Climbing minimizing energy consumption (analysis 2.d to be written)
 - [ ] Task 3 – Multi Start Hill Climbing minimizing investment cost
 - [ ] Task 4 – Comparison
