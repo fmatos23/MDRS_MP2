@@ -25,6 +25,9 @@ MPLS network with 16 nodes and 29 links supporting two unicast services:
 | `objEnergy.m`, `lbEnergy.m`, `isBetter.m` | Energy objective (with penalty for infeasible solutions and lexicographic tie-break), energy lower bound used to prune neighbours, lexicographic comparison |
 | `buildNet.m` | Packs network data and pre-computes the links of each candidate path |
 | `task2_output.txt`, `task2_results.mat` | Results of Task 2 |
+| `task3.m` | Task 3 – runs the same MSHC minimizing the investment cost for 60 s with k = 6, 12, 20 |
+| `objInvest.m` | Investment objective (penalty for infeasible solutions; tie-break by capacity above 100 Gbps) |
+| `task3_output.txt`, `task3_results.mat` | Results of Task 3 |
 
 ## Running
 
@@ -34,10 +37,11 @@ task1          % ~3 min (enumerates all path pairs of Service 2)
 task1_plots    % figures from task1_solution.mat
 computeCandidates   % once: candidate paths for k = 6, 12, 20 (~1 min)
 task2          % 3 x 60 s
+task3          % 3 x 60 s
 ```
 
 ## Status
 - [x] Task 1
 - [x] Task 2 – Multi Start Hill Climbing minimizing energy consumption (analysis 2.d to be written)
-- [ ] Task 3 – Multi Start Hill Climbing minimizing investment cost
+- [x] Task 3 – Multi Start Hill Climbing minimizing investment cost (run in MATLAB and analysis 3.d to be written)
 - [ ] Task 4 – Comparison
