@@ -8,23 +8,30 @@ MPLS network with 16 nodes and 29 links supporting two unicast services:
 
 ## Structure (`matlab/`)
 
+Main scripts (run from the `matlab/` folder):
+
 | File | Description |
 |---|---|
 | `task1.m` | Task 1 – most available path (S1) / pair of paths (S2); availability, capacity, upgrades, loads and energy |
 | `task1_plots.m` | Figures of the Task 1 solution (saved in `figures/`) |
-| `evaluateSolution.m` | Computes all performance parameters of a solution (reused in Tasks 2 and 3) |
-| `linkAvailability.m`, `pathAvailability.m` | Link availability model (Vasseur et al., MTTR = 12 h, CC = 220 km) and path availability |
-| `printResults.m`, `plotSolution.m`, `plotFlowPaths.m` | Output tables and figures |
-| `calcLinkBand1to1.m`, `kShortestPath.m`, `kShortestPathPairs.m`, `plotGraph.m` | Functions provided by the course |
+| `computeCandidates.m` | Candidate paths (k shortest paths / pairs) for k = 6, 12, 20, saved in `candidates_k*.mat` |
+| `task2.m` | Task 2 – MSHC minimizing energy for 60 s with k = 6, 12, 20 |
 | `InputDataProject2.mat` | Input data (Nodes, Links, L, T1, T2) |
-| `task1_output.txt`, `task1_solution.mat` | Results of Task 1 |
-| `computeCandidates.m`, `buildCandidates.m` | Candidate paths (k shortest paths / pairs) for k = 6, 12, 20, saved in `candidates_k*.mat` |
-| `task2.m` | Task 2 – runs the MSHC minimizing energy for 60 s with k = 6, 12, 20 |
+| `task*_output.txt`, `task*_solution.mat`, `task*_results.mat` | Results |
+
+Functions provided by the professor (`utils_prof/`): `calcLinkBand1to1.m`, `kShortestPath.m`, `kShortestPathPairs.m`, `plotGraph.m`.
+
+Auxiliary functions developed for the project (`utils/`). Both folders are added to the path by each script:
+
+| File | Description |
+|---|---|
+| `evaluateSolution.m` | All performance parameters of a solution (availability, capacity, upgrades, investment, loads, energy) |
+| `linkAvailability.m`, `pathAvailability.m` | Link availability model (Vasseur et al., MTTR = 12 h, CC = 220 km) and path availability |
+| `buildCandidates.m`, `buildNet.m` | Candidate paths of all flows; network data + links of each candidate path |
 | `MSHC.m` | Multi Start Hill Climbing (generic: receives the objective function) |
 | `greedyRandomized.m`, `hillClimbing.m` | Greedy Randomized construction and best-neighbour Hill Climbing |
-| `objEnergy.m`, `lbEnergy.m`, `isBetter.m` | Energy objective (with penalty for infeasible solutions and lexicographic tie-break), energy lower bound used to prune neighbours, lexicographic comparison |
-| `buildNet.m` | Packs network data and pre-computes the links of each candidate path |
-| `task2_output.txt`, `task2_results.mat` | Results of Task 2 |
+| `objEnergy.m`, `lbEnergy.m`, `isBetter.m` | Energy objective (penalty for infeasible solutions, lexicographic tie-break), energy lower bound to prune neighbours, lexicographic comparison |
+| `printResults.m`, `plotSolution.m`, `plotFlowPaths.m` | Output tables and figures |
 
 ## Running
 

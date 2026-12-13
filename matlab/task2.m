@@ -6,6 +6,8 @@
 close all; clc
 if ~exist('timeLimit','var'), timeLimit = 60; end   % runtime limit (s)
 if ~exist('usePruning','var'), usePruning = true; end
+addpath('utils');                  % auxiliary functions (see utils/)
+addpath('utils_prof');             % functions provided by the professor
 load('InputDataProject2.mat')
 A = linkAvailability(L,12,220);
 nFlows1 = size(T1,1);

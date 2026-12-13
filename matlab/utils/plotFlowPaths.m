@@ -7,7 +7,7 @@ function plotFlowPaths(Nodes,Links,sP,Solution,T,flows,A,titleStr,fileName)
     nF   = length(flows);
     nCol = 5;
     nRow = ceil(nF/nCol);
-    fig = figure('Color','w','Position',[50 50 1500 300*nRow+60]);
+    fig = figure('Color','w','Position',[50 50 1500 300*nRow+60],'Renderer','painters');  % painters: no OpenGL
     tl = tiledlayout(nRow,nCol,'TileSpacing','compact','Padding','compact');
     for k = 1:nF
         f = flows(k);

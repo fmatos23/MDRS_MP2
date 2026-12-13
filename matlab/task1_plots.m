@@ -1,6 +1,8 @@
 %% Mini-Project 2 - Task 1 figures
 % Uses the solution saved by task1.m (task1_solution.mat)
 clear all; close all; clc
+addpath('utils');                  % auxiliary functions (see utils/)
+addpath('utils_prof');             % functions provided by the professor
 load('InputDataProject2.mat')
 load('task1_solution.mat')            % sP, Solution
 nNodes = size(Nodes,1);

@@ -6,6 +6,8 @@ clear all
 close all
 clc
 
+addpath('utils');                  % auxiliary functions (see utils/)
+addpath('utils_prof');             % functions provided by the professor
 load('InputDataProject2.mat')
 nNodes  = size(Nodes,1);
 nLinks  = size(Links,1);

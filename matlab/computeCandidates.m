@@ -3,6 +3,8 @@
 % and k shortest length pairs of link disjoint paths for each flow of
 % Service 2. Saved in candidates_k<k>.mat (variables sP and nSP).
 clear all; clc
+addpath('utils');                  % auxiliary functions (see utils/)
+addpath('utils_prof');             % functions provided by the professor
 load('InputDataProject2.mat')
 for k = [6 12 20]
     tic;

@@ -8,7 +8,7 @@ function plotSolution(Nodes,Links,L,R,titleStr,fileName)
 %   - line width proportional to the worst load (no failures) of the link
 %   - label: "load / required capacity" (max of both directions, Gbps)
 % If fileName is given, the figure is saved as a PNG file.
-    fig = figure('Color','w','Position',[100 100 1000 720]);
+    fig = figure('Color','w','Position',[100 100 1000 720],'Renderer','painters');  % painters: no OpenGL
     hold on
     maxLoad = max(R.Loads(:,3:4),[],2);
     maxCap  = max(R.Cap(:,3:4),[],2);
