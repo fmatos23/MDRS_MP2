@@ -14,7 +14,11 @@ function printResults(R,Links,L)
     fprintf('Average link load = %.2f Gbps\n',R.avgLoad);
     fprintf('Energy consumption = %.1f\n',R.energy);
     fprintf('Links in sleeping mode:');
-    fprintf(' {%d-%d}',Links(~R.active,:)');
+    if any(~R.active)
+        fprintf(' {%d-%d}',Links(~R.active,:)');
+    else
+        fprintf(' none');
+    end
     fprintf('\n');
     fprintf('\n  Link     Length   Cap(fwd) Cap(bwd)  Load(fwd) Load(bwd)  Upgr  State\n');
     for i = 1:size(Links,1)

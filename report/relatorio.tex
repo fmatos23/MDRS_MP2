@@ -1,0 +1,510 @@
+% =====================================================================
+%  MDRS 2026/2027 - Mini-Projeto 2
+%  Compilar a partir da pasta report/ (o codigo e as figuras sao lidos de
+%  ../matlab/ e ../matlab/figures/):   pdflatex relatorio.tex  (2 vezes)
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[portuguese]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../matlab/figures/}}
+\setlength{\emergencystretch}{3em}
+
+\definecolor{cmtgreen}{rgb}{0.13,0.45,0.13}
+\definecolor{bggray}{rgb}{0.97,0.97,0.97}
+\lstset{
+  language=Matlab, basicstyle=\ttfamily\scriptsize,
+  keywordstyle=\color{blue!70!black}\bfseries, commentstyle=\color{cmtgreen},
+  backgroundcolor=\color{bggray}, frame=single, rulecolor=\color{gray!60},
+  numbers=left, numberstyle=\tiny\color{gray},
+  breaklines=true, showstringspaces=false, columns=fullflexible, keepspaces=true
+}
+\renewcommand{\lstlistingname}{Listagem}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\lnk}[2]{\{#1-#2\}}
+
+\begin{document}
+
+% ------------------------------ CAPA ---------------------------------
+\begin{titlepage}
+\centering
+{\large Universidade de Aveiro -- DETI\par}
+{\large Mestrado em Engenharia de Computadores e Telemática\par}
+\vspace{3cm}
+{\Large Modelação e Desempenho de Redes e Serviços 2026/2027\par}
+\vspace{0.6cm}
+{\Huge\bfseries Mini-Projeto 2\par}
+\vspace{0.3cm}
+{\LARGE Engenharia de Tráfego de Redes de Telecomunicações\par}
+\vspace{3cm}
+
+\begin{tabular}{lcc}
+\toprule
+Nome & N.º mecanográfico & Percentagem do trabalho \\
+\midrule
+NOME DO ELEMENTO 1 & 000000 & 50\,\% \\
+NOME DO ELEMENTO 2 & 000000 & 50\,\% \\
+\bottomrule
+\end{tabular}
+
+\vfill
+{\large Dezembro de 2026\par}
+\end{titlepage}
+
+% =====================================================================
+\section{Introdução}
+% =====================================================================
+
+A rede tem 16 nós e 29 ligações e suporta dois serviços:
+\begin{itemize}
+  \item \textbf{Serviço 1} (15 fluxos): cada fluxo usa um só percurso;
+  \item \textbf{Serviço 2} (10 fluxos): cada fluxo usa um percurso de serviço e
+        um percurso de proteção, disjuntos nas ligações, com proteção 1:1.
+\end{itemize}
+
+Em todas as tarefas, uma solução é avaliada da mesma forma, pela função
+\code{evaluateSolution} (Anexo~A.1):
+\begin{itemize}
+  \item \textbf{Disponibilidade:} cada ligação tem
+        $a=\mathrm{MTBF}/(\mathrm{MTBF}+\mathrm{MTTR})$, com
+        $\mathrm{MTBF}=220\times365\times24/l$ e $\mathrm{MTTR}=12$\,h. Um
+        percurso tem o produto das disponibilidades das suas ligações. Um par
+        de percursos tem $1-(1-a_1)(1-a_2)$, porque basta um dos dois
+        funcionar.
+  \item \textbf{Capacidade e investimento:} a capacidade exigida em cada
+        ligação, já contando com qualquer falha de uma ligação, é calculada
+        pela função fornecida \code{calcLinkBand1to1}. Uma ligação que precise
+        de mais de 100\,Gbps é atualizada para 200\,Gbps, com custo
+        $500+0.5\,l$. Acima de 200\,Gbps a solução é impossível.
+  \item \textbf{Cargas:} tráfego em cada ligação sem falhas, isto é, nos
+        percursos do Serviço 1 e nos percursos de serviço do Serviço 2.
+  \item \textbf{Energia:} uma ligação usada por um percurso do Serviço 1 ou por
+        um percurso de serviço do Serviço 2 está em operação e consome
+        $14+0.1\,l$ (100\,Gbps) ou $20+0.2\,l$ (200\,Gbps). As restantes,
+        incluindo as que só têm percursos de proteção, estão em
+        \emph{sleeping mode} e consomem 4. Só acordam se houver uma falha.
+\end{itemize}
+
+Os dois serviços são tratados em conjunto: \code{T = [T1; T2]}. Para os fluxos
+do Serviço 1, o percurso de proteção fica vazio, e assim a função
+\code{calcLinkBand1to1} trata os dois serviços de uma só vez. São usadas apenas
+as funções fornecidas \code{kShortestPath}, \code{kShortestPathPairs} e
+\code{calcLinkBand1to1}.
+
+% =====================================================================
+\section{Tarefa 1 -- Solução de máxima disponibilidade}
+% =====================================================================
+
+\subsection*{1.a -- Disponibilidade média}
+
+Para encontrar o percurso mais disponível com as funções de caminho mais
+curto, usa-se como ``comprimento'' de cada ligação $-\log(a)$: o percurso de
+menor soma de $-\log(a)$ é o de maior produto de disponibilidades. No Serviço
+2, a função \code{kShortestPathPairs} ordena os pares por $a_1\times a_2$, que
+não é a disponibilidade de um par. Por isso geram-se todos os pares e
+escolhe-se o de maior $1-(1-a_1)(1-a_2)$ (código no Anexo~A.2).
+
+\begin{center}
+\begin{tabular}{lcc}
+\toprule
+ & Disponibilidade média & Tempo sem serviço por ano \\
+\midrule
+Serviço 1 & \textbf{0.9973600} & $\approx$ 23 horas \\
+Serviço 2 & \textbf{0.9999908} & $\approx$ 5 minutos \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection*{1.b -- Capacidade exigida e investimento}
+
+A capacidade exigida em cada sentido de cada ligação está na
+Tabela~\ref{tab:t1}. O código (Anexo~A.1, linhas 36--38 e 47--51) chama a
+\code{calcLinkBand1to1}, fica com o sentido mais exigente de cada ligação e
+soma $500+0.5\,l$ das ligações acima de 100\,Gbps. São precisas \textbf{4
+atualizações}: \lnk{1}{5}, \lnk{6}{8}, \lnk{11}{13} e \lnk{13}{16}. O
+\textbf{custo de investimento} é \textbf{2311.0}. A maior capacidade exigida é
+116.6\,Gbps (\lnk{13}{16}).
+
+\subsection*{1.c -- Cargas das ligações}
+
+As cargas estão na Tabela~\ref{tab:t1}. Para as calcular sem escrever uma
+função nova, chama-se a mesma \code{calcLinkBand1to1} retirando os percursos de
+proteção (Anexo~A.1, linhas 40--45): sem proteção, nenhuma falha acrescenta
+tráfego a outra ligação, e o resultado é a carga sem falhas. A \textbf{pior
+carga} é \textbf{87.6\,Gbps} (\lnk{1}{5}) e a \textbf{carga média} é
+\textbf{35.26\,Gbps}.
+
+\subsection*{1.d -- Energia}
+
+O código (Anexo~A.1, linhas 53--71) marca as ligações dos percursos de
+trabalho como ``em operação'' e soma o consumo de cada ligação. O
+\textbf{consumo total} é \textbf{722.6}. Estão em \emph{sleeping mode} 7
+ligações: \lnk{2}{4}, \lnk{2}{5}, \lnk{3}{8}, \lnk{4}{9}, \lnk{11}{12},
+\lnk{12}{13} e \lnk{13}{14}.
+
+\begin{table}[H]
+\centering\small
+\caption{Tarefa 1 -- capacidade exigida, carga sem falhas e estado de cada
+ligação (Gbps; ``$\rightarrow$'' é o sentido do 1.º para o 2.º nó, ``$\leftarrow$''
+o oposto).}
+\label{tab:t1}
+\begin{tabular}{lrrrrrl}
+\toprule
+Ligação & Compr. (km) & Cap. $\rightarrow$ & Cap. $\leftarrow$ & Carga $\rightarrow$ & Carga $\leftarrow$ & Estado \\
+\midrule
+\lnk{1}{2}   & 221 &  68.4 &  63.7 & 30.0 & 29.0 & ON \\
+\lnk{1}{5}   & 167 & 107.0 & 103.6 & 87.6 & 81.0 & ON, atualizada \\
+\lnk{2}{3}   & 211 &  43.1 &  38.7 & 30.0 & 29.0 & ON \\
+\lnk{2}{4}   &  88 &  25.3 &  25.0 &  0.0 &  0.0 & SLEEP \\
+\lnk{2}{5}   &  96 &   0.0 &   0.0 &  0.0 &  0.0 & SLEEP \\
+\lnk{3}{4}   & 153 &  22.5 &  20.4 &  5.3 &  4.7 & ON \\
+\lnk{3}{6}   & 127 &  88.5 &  88.6 & 34.7 & 34.3 & ON \\
+\lnk{3}{8}   &  91 &  37.1 &  38.1 &  0.0 &  0.0 & SLEEP \\
+\lnk{4}{5}   & 140 &  37.6 &  37.2 & 15.0 & 17.8 & ON \\
+\lnk{4}{8}   & 118 &  33.0 &  32.3 & 13.1 &  9.7 & ON \\
+\lnk{4}{9}   & 149 &  34.3 &  35.6 &  0.0 &  0.0 & SLEEP \\
+\lnk{5}{7}   & 130 &  19.5 &  13.6 & 19.5 & 13.6 & ON \\
+\lnk{5}{9}   & 144 &  60.3 &  62.4 & 60.3 & 62.4 & ON \\
+\lnk{6}{8}   & 163 & 108.7 & 105.6 & 86.1 & 86.2 & ON, atualizada \\
+\lnk{7}{9}   & 165 &  57.0 &  49.0 & 57.0 & 49.0 & ON \\
+\lnk{8}{11}  & 154 &  81.6 &  81.3 & 51.8 & 50.3 & ON \\
+\lnk{8}{12}  &  92 &  57.2 &  64.4 & 44.1 & 48.7 & ON \\
+\lnk{9}{10}  &  83 &  94.6 &  88.1 & 42.5 & 33.0 & ON \\
+\lnk{9}{11}  & 108 &  94.3 &  96.2 & 74.8 & 78.4 & ON \\
+\lnk{10}{11} &  86 &  84.6 &  87.8 & 75.3 & 75.6 & ON \\
+\lnk{11}{12} & 118 &  19.5 &  17.8 &  0.0 &  0.0 & SLEEP \\
+\lnk{11}{13} & 149 &  98.1 & 102.5 & 68.3 & 71.5 & ON, atualizada \\
+\lnk{11}{15} & 108 &  48.4 &  47.6 & 48.4 & 47.6 & ON \\
+\lnk{12}{13} & 122 &   0.0 &   0.0 &  0.0 &  0.0 & SLEEP \\
+\lnk{12}{14} & 136 &  76.7 &  82.2 & 44.1 & 48.7 & ON \\
+\lnk{13}{14} & 132 &   0.0 &   0.0 &  0.0 &  0.0 & SLEEP \\
+\lnk{13}{15} &  92 &  14.1 &  12.9 & 14.1 & 12.9 & ON \\
+\lnk{13}{16} & 143 & 111.0 & 116.6 & 81.2 & 85.6 & ON, atualizada \\
+\lnk{14}{16} & 114 &  76.7 &  82.2 & 44.1 & 48.7 & ON \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{task1_links.png}
+\caption{Tarefa 1 -- azul: em operação; vermelho: atualizada; tracejado:
+\emph{sleeping mode}. Etiquetas: carga / capacidade exigida (Gbps).}
+\end{figure}
+
+\subsection*{1.e -- Caracterização da solução}
+
+\begin{itemize}
+  \item É a solução de \textbf{maior disponibilidade possível}. A proteção 1:1
+        faz o Serviço 2 passar de cerca de um dia sem serviço por ano (como no
+        Serviço 1) para cerca de 5 minutos.
+  \item Nesta rede, os percursos mais disponíveis são \textbf{os mais curtos}:
+        a disponibilidade de uma ligação depende só do seu comprimento.
+        Verificou-se que coincidem em todos os fluxos. Por isso a carga média é
+        baixa (35.26\,Gbps).
+  \item A solução \textbf{não se preocupa com custos nem com energia}. Os
+        percursos curtos sobrecarregam algumas ligações centrais, o que obriga
+        a 4 atualizações (2311.0). Como o tráfego está espalhado, 22 das 29
+        ligações ficam em operação (722.6).
+  \item Quatro das ligações a dormir (\lnk{2}{4}, \lnk{3}{8}, \lnk{4}{9} e
+        \lnk{11}{12}) têm capacidade reservada para percursos de proteção:
+        dormem normalmente e só acordam se houver uma falha.
+\end{itemize}
+
+% =====================================================================
+\section{Tarefa 2 -- Minimizar o consumo energético}
+% =====================================================================
+
+\subsection*{2.a -- Algoritmo}
+
+A função \code{MSHC} (Anexo~A.3) repete, até acabar o tempo:
+\begin{enumerate}
+  \item \textbf{Greedy Randomized} (\code{greedyRandomized}): baralha a ordem
+        dos fluxos e dá a cada um o candidato que, com os já escolhidos, gasta
+        menos energia.
+  \item \textbf{Hill Climbing} (\code{hillClimbing}): testa todas as soluções
+        que diferem num só fluxo e passa para a melhor, enquanto houver
+        melhoria. Usa-se a variante \emph{best neighbour}, que procura sempre
+        a maior melhoria em cada passo.
+  \item Guarda a melhor solução, o instante em que foi encontrada e o número de
+        execuções do Hill Climbing.
+\end{enumerate}
+O valor de cada solução é dado por \code{objEnergy}, que calcula a capacidade
+com a \code{calcLinkBand1to1} e depois a energia. A \code{MSHC} recebe a função
+objetivo como parâmetro, por isso o mesmo algoritmo serve também para a
+Tarefa~3.
+
+\paragraph{Melhorias ao método base:}
+\begin{itemize}
+  \item \textbf{Soluções impossíveis} (mais de 200\,Gbps numa ligação) recebem
+        uma penalização muito grande. Assim o algoritmo foge delas, mas não
+        fica sem opções.
+  \item \textbf{Desempate:} entre soluções com a mesma energia, prefere a que
+        usa menos capacidade total, que deixa mais folga na rede.
+  \item \textbf{Poda} (\code{lbEnergy}): antes de chamar a
+        \code{calcLinkBand1to1}, que é lenta, calcula-se rapidamente a energia
+        mínima que uma solução pode ter (supondo nenhuma atualização). Se nem
+        essa bate a melhor encontrada, a solução é ignorada. O resultado é o
+        mesmo, mas mais rápido, o que permite mais execuções em 60\,s.
+  \item \textbf{Empates no Greedy} são resolvidos ao acaso, para variar mais as
+        soluções iniciais.
+\end{itemize}
+
+\subsection*{2.b e 2.c -- Resultados (60\,s, $k$ = 6, 12 e 20)}
+
+\begin{table}[H]
+\centering\small
+\caption{Tarefa 2 -- melhor solução para cada $k$.}
+\begin{tabular}{lccc}
+\toprule
+ & $k=6$ & $k=12$ & $k=20$ \\
+\midrule
+Disponibilidade média Serviço 1 & 0.9971361 & 0.9967911 & 0.9970208 \\
+Disponibilidade média Serviço 2 & 0.9999898 & 0.9999900 & 0.9999893 \\
+Custo de investimento & 1736.5 & 3431.0 & 1736.5 \\
+Pior carga / carga média (Gbps) & 134.3 / 39.78 & 167.8 / 41.62 & 134.3 / 39.11 \\
+\textbf{Consumo energético} & \textbf{519.8} & \textbf{517.6} & \textbf{503.3} \\
+Tempo da melhor solução (s) & 0.73 & 50.65 & 59.58 \\
+N.º de execuções do Hill Climbing & 126 & 65 & 25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{description}
+  \item[$k=6$] Atualizadas: \lnk{1}{5}, \lnk{6}{8}, \lnk{13}{16}. A dormir (14):
+    \lnk{1}{2}, \lnk{2}{3}, \lnk{2}{4}, \lnk{2}{5}, \lnk{3}{4}, \lnk{3}{6},
+    \lnk{3}{8}, \lnk{4}{9}, \lnk{5}{7}, \lnk{11}{12}, \lnk{11}{13},
+    \lnk{12}{14}, \lnk{13}{14}, \lnk{14}{16}.
+  \item[$k=12$] Atualizadas: \lnk{1}{5}, \lnk{6}{8}, \lnk{8}{11}, \lnk{10}{11},
+    \lnk{11}{13}, \lnk{13}{16}. A dormir (17): \lnk{1}{2}, \lnk{2}{3},
+    \lnk{2}{4}, \lnk{2}{5}, \lnk{3}{4}, \lnk{3}{6}, \lnk{3}{8}, \lnk{4}{9},
+    \lnk{7}{9}, \lnk{8}{12}, \lnk{9}{10}, \lnk{11}{12}, \lnk{11}{15},
+    \lnk{12}{13}, \lnk{12}{14}, \lnk{13}{14}, \lnk{14}{16}.
+  \item[$k=20$] Atualizadas: \lnk{1}{5}, \lnk{6}{8}, \lnk{13}{16}. A dormir (15):
+    \lnk{1}{2}, \lnk{2}{3}, \lnk{2}{4}, \lnk{2}{5}, \lnk{3}{4}, \lnk{3}{6},
+    \lnk{3}{8}, \lnk{4}{9}, \lnk{5}{7}, \lnk{8}{12}, \lnk{11}{12},
+    \lnk{12}{13}, \lnk{12}{14}, \lnk{13}{14}, \lnk{14}{16}.
+\end{description}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{task2_k20_links.png}
+\caption{Tarefa 2 -- melhor solução ($k=20$).}
+\end{figure}
+
+\subsection*{2.d -- Efeito do número de candidatos}
+
+\begin{itemize}
+  \item \textbf{Mais candidatos, melhor energia:} 519.8, depois 517.6, depois
+        503.3. Com mais percursos à escolha, é mais fácil juntar o tráfego em
+        menos ligações e adormecer as outras.
+  \item \textbf{Mas cada execução fica mais lenta:} há mais vizinhos para
+        testar (125, 275 e 475), por isso fazem-se menos execuções (126, 65 e
+        25). Com $k=6$ a melhor solução apareceu logo (0.73\,s). Com $k=12$ e
+        $k=20$ só apareceu no fim (51\,s e 60\,s): o algoritmo ainda estava a
+        melhorar, e com mais tempo encontraria provavelmente soluções
+        melhores.
+  \item \textbf{Adormecer mais ligações nem sempre compensa:} juntar tráfego
+        obriga a atualizações, e uma ligação atualizada gasta mais. A solução
+        de $k=12$ tem mais ligações a dormir (17) mas 6 atualizações, e acaba
+        por gastar mais do que a de $k=20$.
+  \item O investimento, as cargas e a disponibilidade \textbf{não fazem parte
+        do objetivo} e variam sem padrão claro. A pior carga é alta em todos os
+        casos, porque o tráfego está concentrado.
+\end{itemize}
+
+% =====================================================================
+\section{Tarefa 3 -- Minimizar o custo de investimento}
+% =====================================================================
+
+\subsection*{3.a -- Algoritmo}
+
+É \textbf{o mesmo algoritmo da Tarefa 2} (\code{MSHC}, \code{greedyRandomized}
+e \code{hillClimbing}); só muda a função objetivo, \code{objInvest}
+(Anexo~A.4). Esta calcula a capacidade com a \code{calcLinkBand1to1} e soma
+$500+0.5\,l$ das ligações acima de 100\,Gbps, com a mesma penalização para
+soluções impossíveis.
+
+\paragraph{Melhoria -- desempate para sair de ``planaltos'':} o custo só muda
+quando uma ligação passa a linha dos 100\,Gbps. Se uma ligação precisa de
+108\,Gbps, baixar para 104 não muda o custo, e o Hill Climbing normal pararia
+aí. Por isso, entre soluções com o mesmo custo, prefere-se a que tem menos
+capacidade acima de 100\,Gbps. Assim o algoritmo vai aproximando as ligações
+dos 100\,Gbps até conseguir eliminar atualizações. Nesta tarefa não se usa
+poda, porque o custo depende dos cenários de falha e só a
+\code{calcLinkBand1to1} os calcula.
+
+\subsection*{3.b e 3.c -- Resultados (60\,s, $k$ = 6, 12 e 20)}
+
+\begin{table}[H]
+\centering\small
+\caption{Tarefa 3 -- melhor solução para cada $k$.}
+\begin{tabular}{lccc}
+\toprule
+ & $k=6$ & $k=12$ & $k=20$ \\
+\midrule
+Disponibilidade média Serviço 1 & 0.9966635 & 0.9963914 & 0.9963557 \\
+Disponibilidade média Serviço 2 & 0.9999899 & 0.9999890 & 0.9999882 \\
+\textbf{Custo de investimento} & \textbf{557.0} & \textbf{557.0} & \textbf{557.0} \\
+Ligações atualizadas & \lnk{14}{16} & \lnk{14}{16} & \lnk{14}{16} \\
+Pior carga / carga média (Gbps) & 99.3 / 43.01 & 81.0 / 46.05 & 98.8 / 49.97 \\
+Consumo energético & 752.7 & 803.4 & 784.3 \\
+Ligações a dormir & \lnk{2}{3}, \lnk{2}{5} & nenhuma & \lnk{3}{8} \\
+Tempo da melhor solução (s) & 3.71 & 2.42 & 28.62 \\
+N.º de execuções do Hill Climbing & 210 & 101 & 50 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.75\linewidth]{task3_k6_links.png}
+\caption{Tarefa 3 -- melhor solução ($k=6$).}
+\end{figure}
+
+\subsection*{3.d -- Efeito do número de candidatos}
+
+\begin{itemize}
+  \item \textbf{Todos os $k$ chegaram ao mesmo custo, 557, que é o mínimo
+        possível.} O nó 16 só tem duas ligações (\lnk{13}{16} e
+        \lnk{14}{16}). Se uma falhar, a outra recebe todo o Serviço 2 desse nó
+        (64.5\,Gbps), e não há forma de dividir o Serviço 1 (69.8\,Gbps) pelas
+        duas sem que uma passe dos 100\,Gbps. Uma atualização é inevitável, e
+        a mais barata é a de \lnk{14}{16} ($500+0.5\times114=557$).
+  \item \textbf{Mais candidatos só tornam a procura mais lenta:} menos execuções
+        (210, 101 e 50) e mais tempo até à melhor solução (29\,s com $k=20$).
+        Para este objetivo, $k=6$ é suficiente.
+  \item \textbf{Há muitas soluções com custo 557}, e o algoritmo não distingue
+        entre elas. Por isso a energia e as cargas variam ao acaso. Ainda
+        assim, com $k$ maior aparecem percursos mais longos: a carga média
+        sobe e a disponibilidade desce ligeiramente.
+  \item Para não passar dos 100\,Gbps, o tráfego é \textbf{espalhado} por quase
+        todas as ligações, e por isso quase nenhuma fica a dormir.
+\end{itemize}
+
+% =====================================================================
+\section{Tarefa 4 -- Comparação}
+% =====================================================================
+
+Comparam-se a solução da Tarefa 1, a melhor da Tarefa 2 ($k=20$) e a melhor da
+Tarefa 3. Na Tarefa 3 as três soluções empatam em custo; escolhe-se a de $k=6$,
+que é a de menor energia e maior disponibilidade entre elas.
+
+\begin{table}[H]
+\centering\small
+\caption{Comparação das três soluções (a negrito, o melhor de cada linha).}
+\begin{tabular}{lccc}
+\toprule
+ & Tarefa 1 & Tarefa 2 & Tarefa 3 \\
+ & (máx. disponibilidade) & (mín. energia) & (mín. investimento) \\
+\midrule
+Disponibilidade Serviço 1 & \textbf{0.99736} (23\,h/ano) & 0.99702 (26\,h/ano) & 0.99666 (29\,h/ano) \\
+Disponibilidade Serviço 2 & \textbf{0.9999908} & 0.9999893 & 0.9999899 \\
+Consumo energético & 722.6 & \textbf{503.3} ($-30\,\%$) & 752.7 ($+4\,\%$) \\
+Ligações a dormir & 7 & \textbf{15} & 2 \\
+Custo de investimento & 2311.0 & 1736.5 ($-25\,\%$) & \textbf{557.0} ($-76\,\%$) \\
+Ligações atualizadas & 4 & 3 & \textbf{1} \\
+Pior carga (Gbps) & \textbf{87.6} & 134.3 & 99.3 \\
+Carga média (Gbps) & \textbf{35.26} & 39.11 & 43.01 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Conclusões.}
+\begin{itemize}
+  \item \textbf{Nenhuma solução ganha em tudo.} Cada uma é a melhor no seu
+        objetivo e paga isso nos outros.
+  \item \textbf{Energia e investimento puxam em sentidos opostos.} Para poupar
+        energia é preciso \emph{juntar} o tráfego em poucas ligações, o que as
+        sobrecarrega e obriga a atualizações. Para poupar investimento é preciso
+        \emph{espalhar} o tráfego para nenhuma ligação passar dos 100\,Gbps, o
+        que mantém quase todas ligadas e gasta mais energia.
+  \item \textbf{Ambas pioram a disponibilidade}, porque se afastam dos percursos
+        mais curtos, que nesta rede são os mais disponíveis. No Serviço 1 a
+        diferença nota-se (de 23 para 26 ou 29 horas sem serviço por ano). No
+        Serviço 2, a proteção torna a diferença praticamente irrelevante (5 a 6
+        minutos por ano).
+  \item A solução da Tarefa 1 não é a melhor nem em energia nem em
+        investimento: os percursos curtos sobrecarregam ligações centrais e
+        obrigam a mais atualizações do que a própria solução de energia mínima.
+  \item A escolha depende das prioridades do operador: pouco investimento
+        (Tarefa 3), baixo custo de operação (Tarefa 2) ou máxima qualidade de
+        serviço para quem não tem proteção (Tarefa 1).
+\end{itemize}
+
+% =====================================================================
+\appendix
+\section{Anexo -- Código MATLAB}
+% =====================================================================
+
+\subsection{Avaliação de uma solução (usada em todas as tarefas)}
+
+Linhas 36--38: capacidade exigida com falhas (1.b). Linhas 40--45: cargas sem
+falhas, chamando a mesma função sem percursos de proteção (1.c). Linhas
+47--51: ligações atualizadas e custo de investimento (1.b). Linhas 53--71:
+ligações em operação e energia (1.d). Linhas 73 em diante: disponibilidade de
+cada fluxo (1.a).
+
+\lstinputlisting[firstline=32,firstnumber=32]{../matlab/utils/evaluateSolution.m}
+
+\subsection{Tarefa 1 -- escolha dos percursos mais disponíveis}
+
+Calcula a disponibilidade de cada ligação e usa $-\log(a)$ como comprimento.
+Para o Serviço 1 pede o melhor percurso. Para o Serviço 2 percorre todos os
+pares e escolhe o de maior disponibilidade, usando como percurso de serviço o
+mais disponível dos dois.
+
+\lstinputlisting[firstline=21,lastline=76,firstnumber=21]{../matlab/task1.m}
+\lstinputlisting{../matlab/utils/linkAvailability.m}
+\lstinputlisting{../matlab/utils/pathAvailability.m}
+
+\subsection{Tarefa 2 -- Multi Start Hill Climbing}
+
+\code{MSHC}: ciclo principal, que repete Greedy Randomized + Hill Climbing até
+ao tempo limite e guarda a melhor solução, o seu instante e o número de
+execuções.
+\lstinputlisting{../matlab/utils/MSHC.m}
+
+\code{greedyRandomized}: fluxos por ordem aleatória; cada um recebe o melhor
+candidato (empates sorteados).
+\lstinputlisting{../matlab/utils/greedyRandomized.m}
+
+\code{hillClimbing}: em cada passo testa todos os vizinhos (mudar um só fluxo)
+e passa para o melhor; pára quando nenhum melhora.
+\lstinputlisting{../matlab/utils/hillClimbing.m}
+
+\code{objEnergy}: capacidade com \code{calcLinkBand1to1}, energia, penalização
+de soluções impossíveis e desempate pela capacidade total.
+\lstinputlisting{../matlab/utils/objEnergy.m}
+
+\code{lbEnergy}: energia mínima possível de uma solução (sem atualizações), usada
+para descartar soluções sem as avaliar.
+\lstinputlisting{../matlab/utils/lbEnergy.m}
+
+\code{isBetter}: compara primeiro a energia e, se empatar, o desempate.
+\lstinputlisting{../matlab/utils/isBetter.m}
+
+\code{buildNet}: guarda os dados da rede e, para cada candidato, as ligações que
+usa (para o cálculo rápido da \code{lbEnergy}).
+\lstinputlisting{../matlab/utils/buildNet.m}
+
+\subsection{Tarefa 3 -- função objetivo}
+
+\code{objInvest}: custo das ligações acima de 100\,Gbps, penalização de soluções
+impossíveis e desempate pela capacidade acima de 100\,Gbps.
+\lstinputlisting{../matlab/utils/objInvest.m}
+
+\end{document}
