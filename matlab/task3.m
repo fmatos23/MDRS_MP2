@@ -1,8 +1,5 @@
-%% Mini-Project 2 - Task 3
-% Minimization of the investment cost (link upgrades from 100 to 200 Gbps)
-% with a Multi Start Hill Climbing algorithm with initial Greedy Randomized
-% solutions, for k = 6, 12 and 20 candidate paths (pairs of paths).
-% Requires candidates_k<k>.mat (run computeCandidates.m first).
+%% Mini-Project 2 - Task 3: minimize the investment cost
+% Run computeCandidates.m first.
 close all; clc
 if ~exist('timeLimit','var'), timeLimit = 60; end   % runtime limit (s)
 addpath('utils');                  % auxiliary functions (see utils/)
@@ -21,8 +18,7 @@ for k = kValues
     load(sprintf('candidates_k%d.mat',k));          % sP, nSP
     net = buildNet(Nodes,Links,L,T1,T2,sP,nSP);
     rng(2026);                                       % reproducibility
-    % Same MSHC function of Task 2, now with the investment objective
-    % (no lower bound pruning: see objInvest/report)
+    % Same algorithm as Task 2, with the investment objective
     [bestSol,bestObj,nRuns,bestTime,runObjs] = MSHC(net,@objInvest,timeLimit);
 
     R = evaluateSolution(net.nNodes,Links,L,A,T,sP,bestSol,nFlows1);

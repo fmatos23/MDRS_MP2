@@ -2,6 +2,15 @@
 *.pdf
 material apoio/
 
+# Exception: the report PDF goes to the repo
+!report/relatorio.pdf
+
+# Personal notes / presentation study guide (not for the repo)
+notas/
+*apresenta*
+*guiao*
+*estudar*
+
 # MATLAB / OS artifacts
 *.asv
 *.m~
