@@ -19,16 +19,16 @@ nFlows  = nFlows1 + nFlows2;
 plotGraph(Nodes,Links,1);
 
 % Link availability (Vasseur et al. model with MTTR = 12 h and CC = 220 km)
-MTTR = 12;
-CC   = 220;
-A    = linkAvailability(L,MTTR,CC);
+MTTR = 12; % tempo medio que um cabo fica avariado 12h
+CC   = 220; %comprimento de cabo que em media é cortado uma vez por ano
+A    = linkAvailability(L,MTTR,CC); %guarda na matriz A a disponibilidade de todos os cabos
 
 % "Length" of each link = -log(availability): the k-th shortest path with
 % these costs is the k-th most available path
-Cav = -log(A);
+Cav = -log(A); %custo de disponibilidade
 
 % sP{1,f}{1}: (service) path of flow f; sP{2,f}{1}: backup path of flow f
-sP = cell(2,nFlows);
+sP = cell(2,nFlows); %tabela onde vão ser guardados os caminhos de cada fluxo
 
 %% Service 1: most available path of each flow
 fprintf('Service 1 - most available paths:\n');

@@ -29,7 +29,11 @@
   keywordstyle=\color{blue!70!black}\bfseries, commentstyle=\color{cmtgreen},
   backgroundcolor=\color{bggray}, frame=single, rulecolor=\color{gray!60},
   numbers=left, numberstyle=\tiny\color{gray},
-  breaklines=true, showstringspaces=false, columns=fullflexible, keepspaces=true
+  breaklines=true, showstringspaces=false, columns=fullflexible, keepspaces=true,
+  inputencoding=utf8, extendedchars=true,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {ã}{{\~a}}1 {â}{{\^a}}1 {é}{{\'e}}1 {ê}{{\^e}}1
+           {í}{{\'i}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {ô}{{\^o}}1 {ú}{{\'u}}1 {ç}{{\c{c}}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Ç}{{\c{C}}}1 {º}{{\textordmasculine}}1
 }
 \renewcommand{\lstlistingname}{Listagem}
 
@@ -55,8 +59,8 @@
 \toprule
 Nome & N.º mecanográfico & Percentagem do trabalho \\
 \midrule
-NOME DO ELEMENTO 1 & 000000 & 50\,\% \\
-NOME DO ELEMENTO 2 & 000000 & 50\,\% \\
+Duarte Lourenço & 114421 & 50\,\% \\
+Francisco Matos & 113726 & 50\,\% \\
 \bottomrule
 \end{tabular}
 
