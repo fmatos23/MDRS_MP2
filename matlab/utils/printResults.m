@@ -1,7 +1,5 @@
 function printResults(R,Links,L)
-% printResults(R,Links,L)
-% Prints the performance parameters of an evaluated solution (see
-% evaluateSolution) in the format used in the report.
+% Prints the results of a solution.
     len = L(sub2ind(size(L),Links(:,1),Links(:,2)));
     fprintf('Average availability Service 1 = %.7f\n',R.avgAvail1);
     fprintf('Average availability Service 2 = %.7f\n',R.avgAvail2);

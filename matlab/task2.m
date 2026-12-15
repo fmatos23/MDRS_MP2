@@ -1,8 +1,5 @@
-%% Mini-Project 2 - Task 2
-% Minimization of the energy consumption of the network links with a
-% Multi Start Hill Climbing algorithm with initial Greedy Randomized
-% solutions, for k = 6, 12 and 20 candidate paths (pairs of paths).
-% Requires candidates_k<k>.mat (run computeCandidates.m first).
+%% Mini-Project 2 - Task 2: minimize the energy consumption
+% Run computeCandidates.m first.
 close all; clc
 if ~exist('timeLimit','var'), timeLimit = 60; end   % runtime limit (s)
 if ~exist('usePruning','var'), usePruning = true; end

@@ -1,7 +1,4 @@
-%% Pre-computation of the candidate paths (used by Tasks 2 and 3)
-% For k = 6, 12 and 20: k shortest length paths for each flow of Service 1
-% and k shortest length pairs of link disjoint paths for each flow of
-% Service 2. Saved in candidates_k<k>.mat (variables sP and nSP).
+%% Candidate paths for k = 6, 12 and 20 (used by Tasks 2 and 3)
 clear all; clc
 addpath('utils');                  % auxiliary functions (see utils/)
 addpath('utils_prof');             % functions provided by the professor

@@ -1,26 +1,13 @@
 function obj = objEnergy(sol,net)
-% obj = objEnergy(sol,net)
-% Objective function of Task 2 (minimize the energy consumption of links).
-% sol(f) = index of the candidate of flow f (0 if flow f is not yet routed,
-% which happens in the partial solutions built by the greedy algorithm).
-%
-% OUTPUT: obj = [primary secondary], compared lexicographically:
-%   primary   - energy consumption of the links if the solution is feasible
-%               (no link requires more than 200 Gbps); otherwise, a large
-%               penalty (1e5) plus the capacity in excess, so that any
-%               feasible solution is better than any infeasible one and,
-%               among infeasible ones, those closer to feasibility are better
-%   secondary - total capacity required in all links (tie-breaker): among
-%               solutions with the same energy, prefers the one using less
-%               resources, i.e., with more spare capacity to accommodate
-%               future changes (and to remove upgrades in later moves)
+% Objective function of Task 2: energy consumption of a solution.
+% Returns obj = [energy, total capacity] (compared with isBetter).
 
-    % Required capacity on each direction of each link (mandatory function)
+    % Required capacity of each link (provided function)
     Cap = calcLinkBand1to1(net.nNodes,net.Links,net.T,net.sP,sol);
-    linkCap = max(Cap(:,3),Cap(:,4))';            % 1 x nLinks
+    linkCap = max(Cap(:,3),Cap(:,4))';            % worst direction of each link
     excess  = sum(max(0,linkCap-200));
 
-    % Links in operation: those of the (service) paths of the routed flows
+    % Links in operation (service paths)
     active = false(1,net.nLinks);
     for f = 1:net.nFlows
         if sol(f) > 0

@@ -1,15 +1,6 @@
 function [sP,nSP] = buildCandidates(L,T1,T2,k)
-% [sP,nSP] = buildCandidates(L,T1,T2,k)
-% Computes the candidate routing paths of all flows:
-%   - Service 1: the k shortest length paths (kShortestPath)
-%   - Service 2: the k shortest length pairs of link disjoint paths
-%                (kShortestPathPairs); in each pair, the first (shortest)
-%                path is the service path and the second one the backup path
-% OUTPUT:
-%   sP  - 2 x nFlows cell array (flows of T1 first, then flows of T2):
-%         sP{1,f}{i} = (service) path of candidate i of flow f
-%         sP{2,f}{i} = backup path of candidate i of flow f ({} in Service 1)
-%   nSP - 1 x nFlows vector with the number of candidates of each flow
+% k shortest paths (Service 1) and k shortest pairs of paths (Service 2).
+% sP{1,f} = service paths, sP{2,f} = backup paths (empty in Service 1).
     nFlows1 = size(T1,1);
     nFlows2 = size(T2,1);
     nFlows  = nFlows1 + nFlows2;

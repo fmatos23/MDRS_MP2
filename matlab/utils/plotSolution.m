@@ -1,13 +1,5 @@
 function plotSolution(Nodes,Links,L,R,titleStr,fileName)
-% plotSolution(Nodes,Links,L,R,titleStr,fileName)
-% Draws the network topology with the state of each link of an evaluated
-% solution R (see evaluateSolution):
-%   - solid blue line: link in operation (100 Gbps)
-%   - solid red line : link in operation upgraded to 200 Gbps
-%   - dashed grey    : link in sleeping mode (label shows backup capacity)
-%   - line width proportional to the worst load (no failures) of the link
-%   - label: "load / required capacity" (max of both directions, Gbps)
-% If fileName is given, the figure is saved as a PNG file.
+% Draws the network with the state of each link of a solution.
     fig = figure('Color','w','Position',[100 100 1000 720],'Renderer','painters');  % painters: no OpenGL
     hold on
     maxLoad = max(R.Loads(:,3:4),[],2);

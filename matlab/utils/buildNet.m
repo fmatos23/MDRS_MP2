@@ -1,9 +1,6 @@
 function net = buildNet(Nodes,Links,L,T1,T2,sP,nSP)
-% net = buildNet(Nodes,Links,L,T1,T2,sP,nSP)
-% Packs all the data needed by the optimization algorithms into a
-% structure and pre-computes, for each candidate of each flow, the set of
-% links of its (service) path. This pre-computation allows determining the
-% links in operation of a solution without going through the paths again.
+% Puts the network data in a struct and pre-computes the links used
+% by each candidate path (workLinks).
     net.nNodes  = size(Nodes,1);
     net.Links   = Links;
     net.nLinks  = size(Links,1);
@@ -20,8 +17,7 @@ function net = buildNet(Nodes,Links,L,T1,T2,sP,nSP)
         linkIdx(Links(l,2),Links(l,1)) = l;
     end
     net.linkIdx = linkIdx;
-    % workLinks{f}(i,:) = logical vector of the links of the (service) path
-    %                     of candidate i of flow f
+    % workLinks{f}(i,:) = links used by candidate i of flow f
     net.workLinks = cell(1,net.nFlows);
     for f = 1:net.nFlows
         W = false(nSP(f),net.nLinks);
